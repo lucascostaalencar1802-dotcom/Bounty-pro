@@ -1,0 +1,22 @@
+# Caçada global do OFICIAL1
+# Valores em dinheiro são integrados ao Vault.
+initial-reward: 200000.0
+increase-amount: 50000.0
+increase-interval-minutes: 10
+minimum-players: 2
+
+messages:
+  prefix: "&6&lOFICIAL1 &8» "
+  started: "&eA caçada começou! Alvo: &c{target}&e. Recompensa: &a${reward}&e!"
+  increase: "&eA recompensa pela cabeça de &c{target} &eagora é &a${reward}&e!"
+  killed: "&a{killer} derrotou {target} e recebeu &6${reward}&a!"
+  waiting: "&7A caçada está aguardando jogadores suficientes para escolher um alvo."
+  stopped: "&cA caçada global foi pausada por um administrador."
+  already-running: "&eA caçada já está ativa."
+  no-target: "&cNão há alvo ativo no momento."
+  status: "&eAlvo: &c{target} &8| &eRecompensa: &a${reward}"
+  joined-target: "&c{target} &eé o alvo atual da caçada! Recompensa: &a${reward}"
+  not-enough-players: "&cSão necessários pelo menos {minimum} jogadores online."
+  no-permission: "&cVocê não tem permissão."
+  usage: "&eUse: /bounty, /bounty iniciar ou /bounty parar"
+  economy-error: "&cNão foi possível entregar o prêmio. Avise a administração."
