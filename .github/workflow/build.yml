@@ -1,0 +1,29 @@
+name: Oficial1Bounty Build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Compilar plugin
+        run: mvn clean package
+
+      - name: Publicar JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Oficial1Bounty
+          path: target/Oficial1Bounty.jar
