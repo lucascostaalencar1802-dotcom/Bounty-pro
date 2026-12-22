@@ -1,0 +1,18 @@
+name: Oficial1Bounty
+version: 1.0.0
+main: br.oficial1.bounty.Oficial1Bounty
+api-version: '1.21'
+author: Lucas
+depend: [Vault]
+description: Caçada global automática do servidor OFICIAL1
+
+commands:
+  bounty:
+    description: Consulta e administra a caçada global
+    usage: /bounty [status|iniciar|parar]
+    aliases: [cacada]
+
+permissions:
+  oficial1bounty.admin:
+    description: Permite administrar a caçada global
+    default: op
