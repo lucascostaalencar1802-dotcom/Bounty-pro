@@ -23,8 +23,10 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -40,6 +42,8 @@ public final class Oficial1Bounty extends JavaPlugin implements Listener {
     private double reward;
     private long lastIncreaseMillis;
     private boolean huntRunning;
+
+    private final Map<UUID, Boolean> previousGlow = new HashMap<>();
 
     private final NumberFormat moneyFormat =
             NumberFormat.getNumberInstance(Locale.forLanguageTag("pt-BR"));
@@ -76,6 +80,7 @@ public final class Oficial1Bounty extends JavaPlugin implements Listener {
 
         if (huntRunning && targetId != null) {
             applyOfflineTime();
+            updateHuntVisuals();
             announce("status", null, null);
         } else {
             huntRunning = false;
@@ -150,6 +155,10 @@ public final class Oficial1Bounty extends JavaPlugin implements Listener {
         if (lastIncreaseMillis <= 0) {
             lastIncreaseMillis = System.currentTimeMillis();
         }
+
+        if (targetId == null) {
+            huntRunning = false;
+        }
     }
 
     private void saveState() {
@@ -158,8 +167,10 @@ public final class Oficial1Bounty extends JavaPlugin implements Listener {
                 targetId == null ? "" : targetId.toString()
         );
 
-        getConfig().set("state.target-name",
-                targetName == null ? "" : targetName);
+        getConfig().set(
+                "state.target-name",
+                targetName == null ? "" : targetName
+        );
 
         getConfig().set("state.reward", reward);
         getConfig().set("state.last-increase", lastIncreaseMillis);
@@ -171,7 +182,7 @@ public final class Oficial1Bounty extends JavaPlugin implements Listener {
     private long intervalMillis() {
         long minutes = Math.max(
                 1L,
-                getConfig().getLong("increase-interval-minutes", 10L)
+                getConfig().getLong("increase-interval-minutes", 2L)
         );
 
         return minutes * 60_000L;
@@ -191,8 +202,9 @@ public final class Oficial1Bounty extends JavaPlugin implements Listener {
 
         if (elapsedIntervals <= 0) return;
 
-        double increase = getConfig().getDouble(
-                "increase-amount", 50000.0
+        double increase = Math.max(
+                0.0,
+                getConfig().getDouble("increase-amount", 100000.0)
         );
 
         reward += increase * elapsedIntervals;
@@ -256,7 +268,6 @@ public final class Oficial1Bounty extends JavaPlugin implements Listener {
         targetName = selected.getName();
 
         reward = getConfig().getDouble("initial-reward", 200000.0);
-
         lastIncreaseMillis = System.currentTimeMillis();
         huntRunning = true;
 
@@ -286,8 +297,6 @@ public final class Oficial1Bounty extends JavaPlugin implements Listener {
         return targetName;
     }
 
-    // BossBar e brilho do jogador caçado.
-
     private void updateHuntVisuals() {
         if (huntBar == null) return;
 
@@ -298,18 +307,17 @@ public final class Oficial1Bounty extends JavaPlugin implements Listener {
 
         if (glowingTargetId != null &&
                 !glowingTargetId.equals(targetId)) {
-            Player oldTarget = Bukkit.getPlayer(glowingTargetId);
-
-            if (oldTarget != null) {
-                oldTarget.setGlowing(false);
-            }
-
+            restoreGlow(glowingTargetId);
             glowingTargetId = null;
         }
 
         Player target = Bukkit.getPlayer(targetId);
 
         if (target != null) {
+            if (!previousGlow.containsKey(targetId)) {
+                previousGlow.put(targetId, target.isGlowing());
+            }
+
             target.setGlowing(true);
             glowingTargetId = targetId;
         }
@@ -322,14 +330,18 @@ public final class Oficial1Bounty extends JavaPlugin implements Listener {
         huntBar.setVisible(true);
     }
 
+    private void restoreGlow(UUID id) {
+        Boolean wasGlowing = previousGlow.remove(id);
+        Player player = Bukkit.getPlayer(id);
+
+        if (player != null && wasGlowing != null) {
+            player.setGlowing(wasGlowing);
+        }
+    }
+
     private void removeHuntVisuals() {
         if (glowingTargetId != null) {
-            Player oldTarget = Bukkit.getPlayer(glowingTargetId);
-
-            if (oldTarget != null) {
-                oldTarget.setGlowing(false);
-            }
-
+            restoreGlow(glowingTargetId);
             glowingTargetId = null;
         }
 
@@ -402,19 +414,16 @@ public final class Oficial1Bounty extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        huntBar.addPlayer(event.getPlayer());
+        Player player = event.getPlayer();
+
+        huntBar.addPlayer(player);
 
         if (huntRunning && targetId != null &&
-                event.getPlayer().getUniqueId().equals(targetId)) {
-
+                player.getUniqueId().equals(targetId)) {
             applyOfflineTime();
-
-            send(
-                    event.getPlayer(),
-                    "joined-target",
-                    currentTargetName(),
-                    null
-            );
+            send(player, "joined-target", currentTargetName(), null);
+        } else if (previousGlow.containsKey(player.getUniqueId())) {
+            restoreGlow(player.getUniqueId());
         }
 
         updateHuntVisuals();
