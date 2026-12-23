@@ -1,8 +1,8 @@
 # Caçada global do OFICIAL1
 # Valores em dinheiro são integrados ao Vault.
 initial-reward: 200000.0
-increase-amount: 50000.0
-increase-interval-minutes: 10
+increase-amount: 100000.0
+increase-interval-minutes: 2
 minimum-players: 2
 
 messages:
